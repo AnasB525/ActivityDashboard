@@ -9,7 +9,8 @@ import ActivityAreasHorizontalChart from '../Components/Charts/AreasHorizontalCh
 import ActivityTypeLineChart from '../Components/Charts/TypesLineChart';
 import api from '../api/api';
 
-const views = ["map", "stats", "charts"];
+ const views = ["map", "stats", "charts1","charts2"];
+
 
 const StatusScreen = () => {
 
@@ -17,6 +18,7 @@ const StatusScreen = () => {
   const [loading, setLoading] = useState(false);
   const [refreshDateTime, setRefreshDateTime] = useState<string>();
   const [currentView, setCurrentView] = useState(0);
+  
 
   const [chartsStep, setChartsStep] = useState(0);
 
@@ -73,7 +75,7 @@ const StatusScreen = () => {
   }, []);
 
   useEffect(() => {
-  if (currentView === 2) {
+  if (currentView === 2 ) {
     setChartsStep(0);
 
     let cancelled = false;
@@ -88,7 +90,24 @@ const StatusScreen = () => {
       await delay(100);
       if (cancelled) return;
       setChartsStep(2);
+    };
+    
 
+    loadChartsSequentially();
+
+    return () => {
+      cancelled = true;
+    };
+  }
+
+  if (currentView === 3 ) {
+    setChartsStep(0);
+
+    let cancelled = false;
+
+    const delay = (ms: number) => new Promise((resolve:any) => setTimeout(resolve, ms));
+
+    const loadChartsSequentially = async () => {
       await delay(100);
       if (cancelled) return;
       setChartsStep(3);
@@ -97,6 +116,7 @@ const StatusScreen = () => {
       if (cancelled) return;
       setChartsStep(4);
     };
+    
 
     loadChartsSequentially();
 
@@ -187,30 +207,41 @@ const StatusScreen = () => {
         </View>
       )}
 
-      {/* Charts **/}
+      {/* Charts 1*/}
       {currentView === 2 && (
         <View style={styles.fullView}>
           <View style={styles.chartsContainer}>
 
-            {chartsStep >= 1 &&(dashboardData?.dailyActivityTrends?.length ?? 0)&& (
+            {chartsStep >= 1 &&(dashboardData?.dailyActivityTrends?.length ?? 0)>0&& (
               <View style={styles.chartBox}>
                 <DailyActivityTrendsChart data={dashboardData?.dailyActivityTrends || []} />
               </View>
             )}
 
-            {chartsStep >= 2 &&(dashboardData?.activityAreas?.length ?? 0)&& (
-              <View style={styles.chartBox}>
-                <ActivityAreasHorizontalChart data={dashboardData?.activityAreas || []} />
-              </View>
-            )}
-
-            {chartsStep >= 3 &&(dashboardData?.activityTypes?.length ?? 0)&&(
+            {chartsStep >= 2 &&(dashboardData?.activityTypes?.length ?? 0)>0&&(
               <View style={styles.chartBox}>
                 <ActivityTypeLineChart data={dashboardData?.activityTypes || []} />
               </View>
             )}
 
-            {chartsStep >= 4 &&(dashboardData?.activityEmployeeTrendAnalysis?.length ?? 0)&& (
+          </View>
+        </View>
+      )}
+
+
+       {/* Charts 2*/}
+      {currentView === 3 && (
+        <View style={styles.fullView}>
+          <View style={styles.chartsContainer}>
+
+            {chartsStep >= 3 &&(dashboardData?.activityAreas?.length ?? 0)>0&& (
+              <View style={styles.chartBox}>
+                <ActivityAreasHorizontalChart data={dashboardData?.activityAreas || []} />
+              </View>
+            )}
+
+
+            {chartsStep >= 4 &&(dashboardData?.activityEmployeeTrendAnalysis?.length ?? 0)>0&& (
               <View style={styles.chartBox}>
                 <EmployeeLineChart data={dashboardData?.activityEmployeeTrendAnalysis || []} />
               </View>
@@ -316,10 +347,10 @@ const styles = createStyles({
     padding: 10,
   },
   chartBox: {
-    width: "48%",
+    width: "100%",
     backgroundColor: "white",
     borderRadius: 8,
-    padding: 10,
+    padding: 5,
     marginBottom: 10,
     elevation: 5,
     shadowColor: '#000',
